@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dn_ai.Chat">
+        <div t-attf-class="o_dn_ai_chat d-flex flex-column h-100 {{ this.state.dragActive ? 'o_dn_ai_dragging' : '' }}"
+             t-on-dragover.prevent="this.onDragOver"
+             t-on-dragleave.prevent="this.onDragLeave"
+             t-on-drop.prevent="this.onDrop">
+            <!-- Odoo 20 dropped FontAwesome: icons are Material Symbols
+                 (`class="oi"` + `data-icon`). `fa fa-*` renders nothing. -->
+            <div t-if="!this.props.hideHeader"
+                 class="o_dn_ai_chat_header d-flex align-items-center px-3 py-2 border-bottom">
+                <span class="oi oi-filled me-2 text-primary" data-icon="wand_stars"/>
+                <span class="fw-bold" t-out="this.state.agentName || this.labels.agentFallback"/>
+            </div>
+
+            <div class="o_dn_ai_chat_messages flex-grow-1 overflow-auto px-3 py-3" t-ref="this.scrollRef">
+                <div t-if="!this.state.messages.length" class="text-center text-muted py-5">
+                    <span class="oi d-block mb-3 opacity-50" style="font-size: 3rem" data-icon="forum"/>
+                    <p class="mb-1" t-out="this.labels.emptyTitle"/>
+                    <p class="small mb-0" t-out="this.labels.emptyHint"/>
+                </div>
+                <t t-foreach="this.state.rows" t-as="row" t-key="row.id">
+                    <!-- A run of tool progress lines, folded into one
+                         collapsible strip. Expanded while the agent is still
+                         working, collapsed once the answer has landed. -->
+                    <div t-if="row.isGroup" class="o_dn_ai_steps">
+                        <button type="button"
+                                class="o_dn_ai_steps_head"
+                                t-on-click="this.toggleSteps">
+                            <span class="oi o_dn_ai_steps_icon"
+                                  t-attf-data-icon="{{ this.isGroupOpen(row) ? 'expand_less' : 'expand_more' }}"/>
+                            <span t-out="this.labels.steps"/>
+                            <span class="o_dn_ai_steps_count" t-out="row.steps.length"/>
+                        </button>
+                        <div t-if="this.isGroupOpen(row)" class="o_dn_ai_steps_body">
+                            <t t-foreach="row.steps" t-as="step" t-key="step.id">
+                                <div class="o_dn_ai_step" t-out="step.body"/>
+                            </t>
+                        </div>
+                    </div>
+                    <div t-else=""
+                         t-attf-class="o_dn_ai_message mb-3 d-flex {{ row.is_agent ? 'justify-content-start' : 'justify-content-end' }}">
+                        <div t-attf-class="o_dn_ai_bubble p-2 px-3 rounded-3 {{ row.is_agent ? 'bg-body-tertiary' : 'bg-primary text-white' }}">
+                            <div class="o_dn_ai_author small opacity-75 mb-1" t-if="row.showAuthor" t-out="row.author_name"/>
+                            <div class="o_dn_ai_body" t-if="row.body" t-out="row.body"/>
+                            <!-- Attachments travel with the transcript, not
+                                 inside the body: extracted text can be tens of
+                                 thousands of characters and has no business in
+                                 a chat bubble. -->
+                            <div t-if="row.attachments and row.attachments.length"
+                                 t-attf-class="o_dn_ai_message_files d-flex flex-column gap-1 {{ row.body ? 'mt-2' : '' }}">
+                                <t t-foreach="row.attachments" t-as="file" t-key="file.id">
+                                    <a class="o_dn_ai_file_card d-flex align-items-center text-decoration-none rounded-2 px-2 py-1"
+                                       t-attf-class="{{ row.is_agent ? 'text-reset' : 'text-white' }}"
+                                       t-att-href="file.url"
+                                       t-att-title="file.name"
+                                       target="_blank" rel="noopener">
+                                        <span class="oi oi-fw me-2" t-att-data-icon="this.fileIcon(file)"/>
+                                        <span class="o_dn_ai_file_name text-truncate" t-out="file.name"/>
+                                        <span class="small opacity-75 ms-2 flex-shrink-0" t-out="this.fileSize(file)"/>
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                <div t-if="this.state.busy" class="text-muted small">
+                    <span class="oi me-1 o_dn_ai_spin" data-icon="progress_activity"/><t t-out="this.labels.thinking"/>
+                </div>
+            </div>
+
+            <div class="o_dn_ai_chat_pending border-top px-3 py-2" t-if="this.state.pending">
+                <div class="small text-muted mb-1" t-out="this.state.pending.body"/>
+                <div class="d-flex flex-wrap gap-2">
+                    <t t-foreach="this.state.pending.choices" t-as="choice" t-key="choice.value">
+                        <button type="button"
+                                t-attf-class="btn btn-sm o_dn_ai_choice {{ choice.value === 'decline' ? 'btn-outline-secondary' : 'btn-primary' }}"
+                                t-att-disabled="this.state.busy"
+                                t-on-click="() => this.onChoice(choice.value)"
+                                t-out="choice.label"/>
+                    </t>
+                </div>
+            </div>
+
+            <div class="o_dn_ai_chat_input border-top p-2">
+                <!-- Files picked but not sent yet. Shown above the textarea so
+                     the user sees exactly what will travel with the next
+                     message, and can drop one without clearing everything. -->
+                <div t-if="this.state.attachments.length"
+                     class="o_dn_ai_pending_files d-flex flex-wrap gap-2 mb-2">
+                    <t t-foreach="this.state.attachments" t-as="file" t-key="file.id">
+                        <div t-attf-class="o_dn_ai_chip d-flex align-items-center rounded-pill px-2 py-1 {{ file.uploading ? 'o_dn_ai_chip_loading' : '' }}">
+                            <span class="oi oi-fw me-1" t-att-data-icon="this.fileIcon(file)"/>
+                            <span class="o_dn_ai_chip_name text-truncate" t-out="file.name"/>
+                            <span t-if="!file.uploading" class="small opacity-75 ms-2" t-out="this.fileSize(file)"/>
+                            <span t-if="file.uploading" class="oi oi-fw o_dn_ai_spin ms-2" data-icon="progress_activity"/>
+                            <button type="button"
+                                    class="btn btn-link btn-sm p-0 ms-2 o_dn_ai_chip_remove"
+                                    t-att-title="this.labels.removeFile"
+                                    t-on-click="() => this.removeAttachment(file.id)">
+                                <span class="oi" data-icon="close"/>
+                            </button>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="input-group">
+                    <button type="button"
+                            class="btn btn-outline-secondary o_dn_ai_attach"
+                            t-att-disabled="this.state.busy || !this.state.channelId"
+                            t-att-title="this.labels.attachFile"
+                            t-on-click="this.openFilePicker">
+                        <span class="oi" data-icon="attach_file"/>
+                    </button>
+                    <textarea class="form-control o_dn_ai_textarea"
+                              rows="2"
+                              t-att-placeholder="this.placeholder"
+                              t-model.proxy="this.state.input"
+                              t-on-keydown="this.onKeydown"
+                              t-on-paste="this.onPaste"/>
+                    <button type="button"
+                            class="btn btn-primary"
+                            t-att-disabled="this.sendDisabled"
+                            t-att-title="this.labels.send"
+                            t-on-click="this.send">
+                        <span class="oi" data-icon="send"/>
+                    </button>
+                </div>
+                <!-- The native input lives outside the flex row: it must never
+                     take space, and a hidden `display:none` input can still be
+                     clicked programmatically in every browser we target. -->
+                <input type="file" multiple="multiple"
+                       class="o_dn_ai_file_input"
+                       t-ref="this.fileInputRef"
+                       t-on-change="this.onFilePicked"/>
+
+                <div t-if="this.state.dragActive" class="o_dn_ai_drop_hint">
+                    <span class="oi me-2" data-icon="attach_file"/><t t-out="this.labels.dropHint"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

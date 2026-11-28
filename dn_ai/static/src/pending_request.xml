@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dn_ai.PendingRequest">
+        <div t-if="this.request" class="o_dn_ai_pending px-2 pb-2">
+            <div class="o_dn_ai_pending_card border rounded-3 p-2">
+                <div class="o_dn_ai_pending_title fw-bold small mb-1" t-out="this.title"/>
+                <div t-if="this.request.body" class="o_dn_ai_pending_body small mb-2" t-out="this.request.body"/>
+                <div class="o_dn_ai_pending_choices d-flex flex-wrap gap-2">
+                    <t t-foreach="this.request.choices" t-as="choice" t-key="choice['value']">
+                        <button type="button"
+                                t-attf-class="btn btn-sm {{ choice['value'] === 'decline' ? 'btn-outline-secondary' : 'btn-primary' }}"
+                                t-att-disabled="this.state.busy"
+                                t-on-click="() => this.onChoice(choice['value'])"
+                                t-out="choice['label']"/>
+                    </t>
+                </div>
+                <div t-if="this.request.allow_free_text" class="input-group input-group-sm mt-2">
+                    <input type="text"
+                           class="form-control"
+                           t-att-placeholder="this.labels.freeText"
+                           t-model.proxy="this.state.freeText"
+                           t-on-keydown="(ev) => ev.key === 'Enter' and this.onFreeText()"/>
+                    <button type="button" class="btn btn-outline-primary"
+                            t-att-disabled="this.state.busy or !(this.state.freeText or '').trim()"
+                            t-on-click="this.onFreeText"
+                            t-out="this.labels.send"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Pinned right above the composer of a chat window, not inside the
+         scrollable thread: a long answer must not push the choices out of
+         reach, because they are the only way to continue the turn. -->
+    <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+        <xpath expr="//Composer" position="before">
+            <DnAiPendingRequest t-if="this.dnAiPendingRequest" thread="this.channel.thread"/>
+        </xpath>
+    </t>
+
+</templates>

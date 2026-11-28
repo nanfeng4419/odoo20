@@ -1,0 +1,352 @@
+.o_dn_ai_chat {
+    min-height: 0;
+    // Positioning context for the drop overlay.
+    position: relative;
+
+    .o_dn_ai_chat_messages {
+        background-color: var(--body-bg, #fff);
+        // A flex child does not shrink below its content by default, so without
+        // `min-height: 0` the message list grows and the scroll container is
+        // the panel — `scrollTop` on this element then does nothing.
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .o_dn_ai_bubble {
+        max-width: 80%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+
+        .o_dn_ai_body {
+            :last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        // A table or a code block needs more room than a sentence, and the
+        // bubble above is capped at 80% to keep chat bubbles readable. Widening
+        // only the bubbles that hold one keeps prose narrow without squeezing
+        // the content that actually needs the width.
+        &:has(.o_dn_ai_table_wrap),
+        &:has(.o_dn_ai_code) {
+            max-width: 100%;
+            width: 100%;
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // rendered markdown
+    // ---------------------------------------------------------------
+    .o_dn_ai_body {
+        line-height: 1.55;
+
+        // -- tables -------------------------------------------------
+        .o_dn_ai_table_wrap {
+            // Wide tables scroll sideways instead of forcing the panel to
+            // grow: the chat column is narrow by design.
+            overflow-x: auto;
+            margin: 0.5rem 0;
+            border: 1px solid var(--border-color, #dee2e6);
+            border-radius: 0.375rem;
+        }
+
+        .o_dn_ai_table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            // Numbers line up under each other, which is the whole point of
+            // showing an order line table.
+            font-variant-numeric: tabular-nums;
+
+            th,
+            td {
+                padding: 0.375rem 0.625rem;
+                border-bottom: 1px solid var(--border-color, #dee2e6);
+                text-align: left;
+                vertical-align: top;
+                white-space: nowrap;
+            }
+
+            thead th {
+                background-color: var(--o-gray-200, #eef1f3);
+                font-weight: 600;
+                // The header stays put while a long table scrolls under it.
+                position: sticky;
+                top: 0;
+                z-index: 1;
+            }
+
+            tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+            tbody tr:hover {
+                background-color: rgba(0, 0, 0, 0.03);
+            }
+        }
+
+        // -- headings ------------------------------------------------
+        .o_dn_ai_h {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin: 0.75rem 0 0.375rem;
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+
+        // -- lists ---------------------------------------------------
+        ul,
+        ol {
+            margin: 0.375rem 0;
+            padding-left: 1.25rem;
+        }
+
+        li {
+            margin-bottom: 0.125rem;
+        }
+
+        // -- quotes, rules -------------------------------------------
+        blockquote {
+            margin: 0.5rem 0;
+            padding: 0.25rem 0.75rem;
+            border-left: 3px solid var(--o-brand-primary, #714b67);
+            background-color: rgba(0, 0, 0, 0.03);
+            color: var(--body-color, #212529);
+            opacity: 0.9;
+        }
+
+        hr {
+            margin: 0.75rem 0;
+            border-color: var(--border-color, #dee2e6);
+            opacity: 1;
+        }
+
+        // -- code ----------------------------------------------------
+        code.ai-code-response {
+            padding: 0.1em 0.35em;
+            font-size: 0.85em;
+            background-color: rgba(0, 0, 0, 0.07);
+            border-radius: 0.25rem;
+        }
+
+        .o_dn_ai_code pre,
+        pre.ai-pre-response {
+            margin: 0.5rem 0;
+            padding: 0.625rem 0.75rem;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 0.375rem;
+            font-size: 0.8125rem;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        a {
+            text-decoration: underline;
+        }
+    }
+
+    // The user's own bubble is dark, so the same rendered markdown has to
+    // invert its surfaces instead of stacking grey on grey.
+    .o_dn_ai_bubble.bg-primary {
+        .o_dn_ai_table {
+            th,
+            td {
+                border-color: rgba(255, 255, 255, 0.25);
+            }
+
+            thead th {
+                background-color: rgba(255, 255, 255, 0.15);
+            }
+
+            tbody tr:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+            }
+        }
+
+        .o_dn_ai_table_wrap {
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        blockquote {
+            border-left-color: rgba(255, 255, 255, 0.6);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: inherit;
+        }
+
+        code.ai-code-response,
+        .o_dn_ai_code pre,
+        pre.ai-pre-response {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: inherit;
+        }
+
+        hr {
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // tool steps
+    // ---------------------------------------------------------------
+    .o_dn_ai_steps {
+        margin: 0 0 0.75rem;
+
+        .o_dn_ai_steps_head {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.125rem 0.5rem;
+            border: 1px solid var(--border-color, #dee2e6);
+            border-radius: 1rem;
+            background-color: transparent;
+            color: var(--text-muted, #6c757d);
+            font-size: 0.8125rem;
+            line-height: 1.4;
+
+            &:hover {
+                background-color: var(--o-gray-200, #eef1f3);
+                color: var(--body-color, #212529);
+            }
+        }
+
+        .o_dn_ai_steps_icon {
+            font-size: 1rem;
+        }
+
+        .o_dn_ai_steps_count {
+            padding: 0 0.375rem;
+            border-radius: 0.75rem;
+            background-color: var(--o-gray-300, #dee2e6);
+            font-size: 0.75rem;
+        }
+
+        // The trail runs down a vertical line, like a build log: each entry is
+        // a completed step, not a message from the assistant.
+        .o_dn_ai_steps_body {
+            margin-top: 0.5rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid var(--border-color, #dee2e6);
+
+            .o_dn_ai_step {
+                margin-bottom: 0.25rem;
+                font-size: 0.8125rem;
+                color: var(--text-muted, #6c757d);
+
+                // The server emits each step as a div with an icon; flatten it
+                // into a single muted line so ten of them stay scannable.
+                .o_ai_tool_summary {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.375rem;
+                }
+
+                &:last-child {
+                    margin-bottom: 0;
+                }
+            }
+        }
+    }
+
+    .o_dn_ai_textarea {
+        resize: none;
+    }
+
+    // Material Symbols replaced FontAwesome in Odoo 20; there is no built-in
+    // `fa-spin` equivalent, so the "thinking" icon needs its own animation.
+    .o_dn_ai_spin {
+        display: inline-block;
+        animation: o_dn_ai_spin 1s linear infinite;
+    }
+
+    // ---------------------------------------------------------------
+    // attachments
+    // ---------------------------------------------------------------
+    .o_dn_ai_attach {
+        // Sits inside the input group; keeping the border thin avoids the
+        // "double button" look next to the textarea.
+        border-color: var(--border-color, #dee2e6);
+    }
+
+    .o_dn_ai_file_input {
+        display: none;
+    }
+
+    .o_dn_ai_message_files {
+        .o_dn_ai_file_card {
+            background-color: rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            max-width: 320px;
+
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        .o_dn_ai_file_name {
+            // The name is the only part allowed to shrink; icon and size must
+            // stay readable on long file names.
+            min-width: 0;
+        }
+    }
+
+    .o_dn_ai_pending_files {
+        .o_dn_ai_chip {
+            background-color: var(--o-gray-200, #eef1f3);
+            border: 1px solid var(--border-color, #dee2e6);
+            max-width: 260px;
+            font-size: 0.875rem;
+        }
+
+        .o_dn_ai_chip_loading {
+            opacity: 0.7;
+        }
+
+        .o_dn_ai_chip_name {
+            min-width: 0;
+        }
+
+        .o_dn_ai_chip_remove {
+            color: inherit;
+            text-decoration: none;
+            line-height: 1;
+
+            &:hover {
+                color: var(--o-danger, #dc3545);
+            }
+        }
+    }
+
+    &.o_dn_ai_dragging .o_dn_ai_chat_input {
+        // A dashed outline on the input area alone would be too subtle to
+        // notice while dragging; the overlay below makes it unmistakable.
+        border-color: var(--o-brand-primary, #714b67);
+    }
+
+    .o_dn_ai_drop_hint {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(113, 75, 103, 0.08);
+        border: 2px dashed var(--o-brand-primary, #714b67);
+        border-radius: 0.5rem;
+        color: var(--o-brand-primary, #714b67);
+        font-weight: 600;
+        // The overlay must not swallow the drop event itself, or the browser
+        // opens the file in a new tab instead of uploading it.
+        pointer-events: none;
+    }
+}
+
+@keyframes o_dn_ai_spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}

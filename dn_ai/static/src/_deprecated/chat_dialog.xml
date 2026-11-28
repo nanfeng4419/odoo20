@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dn_ai.ChatDialog">
+        <Dialog size="'md'" title="this.title"
+                contentClass="'o_dn_ai_chat_dialog'" bodyClass="'p-0'"
+                withBodyPadding="false">
+            <t t-set-slot="default">
+                <DnAiChat/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

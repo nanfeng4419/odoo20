@@ -1,0 +1,78 @@
+// Bottom-right entry point of the AI assistant.
+//
+// The widget lives in `main_components`, i.e. directly under
+// `.o-main-components-container`, which is a full-size overlay with
+// `pointer-events: none` in the backend. Children must opt back in, otherwise
+// the button is visible but dead.
+//
+// The panel itself is no longer rendered here: the conversation opens in the
+// native `mail.ChatWindow`, which is positioned by `mail.ChatHub` in this same
+// corner. Only the launcher button remains.
+
+.o_dn_ai_assistant {
+    position: fixed;
+    // Above the native chat hub, whose windows dock at the bottom-right with a
+    // margin of their own (`ChatHub.BUBBLE_OUTER`); 20px keeps the button clear
+    // of a folded bubble without drifting away from the corner.
+    right: 20px;
+    bottom: 20px;
+    z-index: 1040; // above the list/form controls, below dialogs (1055)
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none; // let clicks through the empty area
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+.o_dn_ai_fab {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    // `--primary` is the theme colour Bootstrap actually exposes at runtime;
+    // the older `--o-brand-*` names no longer exist in Odoo 20, so using them
+    // froze the button at the fallback purple and it ignored theme changes.
+    background: var(--primary, #714b67);
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        filter: brightness(0.9);
+        transform: translateY(-2px);
+        outline: none;
+    }
+
+    // The launch is one RPC away: the button must not look clickable while the
+    // channel is being fetched, or a double click opens two windows.
+    &:disabled,
+    &.o_dn_ai_fab_busy {
+        opacity: 0.6;
+        cursor: progress;
+        transform: none;
+    }
+
+    .oi {
+        font-size: 1.5rem;
+    }
+}
+
+// Narrow screens: keep the button clear of the edge on phones, where the thumb
+// needs room. The chat window itself goes full-screen on its own (`ui.isSmall`).
+@media (max-width: 575.98px) {
+    .o_dn_ai_assistant {
+        right: 12px;
+        bottom: 12px;
+    }
+}

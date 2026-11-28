@@ -1,0 +1,148 @@
+// Confirmation / question card of an AI conversation, shown above the composer
+// of the native chat window.
+//
+// Only the card itself is styled here: everything around it (bubbles, avatar,
+// composer, attachment cards) is `mail`'s own markup and must not be overridden,
+// which is the whole point of using the native window.
+
+.o_dn_ai_pending {
+    .o_dn_ai_pending_card {
+        background-color: var(--gray-100, #f8f9fa);
+        border-color: var(--border-color, #dee2e6) !important;
+    }
+
+    .o_dn_ai_pending_title {
+        color: var(--body-color, #212529);
+    }
+
+    // The agent's own text may contain markdown that the server already turned
+    // into HTML; keep paragraphs from collapsing against each other.
+    .o_dn_ai_pending_body p:last-child {
+        margin-bottom: 0;
+    }
+
+    .o_dn_ai_pending_choices .btn {
+        // Long choice labels (record names) must wrap instead of stretching the
+        // card beyond the window width.
+        white-space: normal;
+        text-align: start;
+    }
+}
+
+// The agent answers in Markdown, so its messages contain structures the plain
+// mail look has no styling for: a table came out with `border: 0` and 1px
+// padding, i.e. as a run-on wall of text. These rules apply to the AI window
+// only (`o_dn_ai_chat_window` is set on the window itself, see
+// `pending_request.js`); ordinary chat windows keep the stock look.
+//
+// Colours go through Bootstrap's `--gray-*` / `--border-color` custom
+// properties rather than the Sass `$o-gray-*` variables: only the custom
+// properties exist at runtime, and they are the ones a dark theme overrides.
+// Writing `--o-gray-200` by mistake resolves to nothing and silently falls back
+// to the hard-coded value, which breaks dark mode.
+.o_dn_ai_chat_window {
+    .o-mail-Message-body {
+        // The server already wraps Markdown tables in this container, so the
+        // scroll behaviour belongs on the wrapper; the `display: block` fallback
+        // on `table` below covers tables that arrive without it (pasted HTML,
+        // or an agent that emits a raw <table>).
+        .o_dn_ai_table_wrap {
+            max-width: 100%;
+            overflow-x: auto;
+            margin-bottom: 0.5rem;
+        }
+
+        .o_dn_ai_table_wrap > table {
+            margin-bottom: 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-bottom: 0.5rem;
+            // Wide tables must scroll inside the bubble instead of stretching
+            // the window and pushing the composer off screen.
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+
+            th,
+            td {
+                border: 1px solid var(--border-color, #dee2e6);
+                padding: 0.25rem 0.5rem;
+                text-align: start;
+                vertical-align: top;
+            }
+
+            th {
+                background-color: var(--gray-200, #e9ecef);
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            // Zebra stripes: the agent often returns long comparison tables,
+            // and without them the eye loses the row it was reading.
+            tbody tr:nth-child(even) td {
+                background-color: var(--gray-100, #f8f9fa);
+            }
+        }
+
+        // Fenced code blocks arrive as `<div class="o_dn_ai_code"><pre>…`
+        // from the server-side Markdown renderer, so both the wrapper and a
+        // bare `<pre>` have to be covered.
+        .o_dn_ai_code pre,
+        pre {
+            margin: 0.5rem 0;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            // A translucent black tint follows the theme (it darkens a light
+            // bubble and lightens a dark one) instead of pinning a grey that
+            // only works in one of the two.
+            background-color: rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            font-size: 0.8125rem;
+            white-space: pre;
+        }
+
+        .o_dn_ai_code {
+            max-width: 100%;
+        }
+
+        // Headings produced by the server-side Markdown renderer. mail gives
+        // them no size of their own, so they would read as plain paragraphs.
+        .o_dn_ai_h {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin: 0.75rem 0 0.375rem;
+        }
+
+        code {
+            font-size: 0.8125rem;
+            word-break: break-word;
+        }
+
+        // Inline code inside a paragraph needs a hint of background to stand
+        // apart from the surrounding prose; block code is already boxed above.
+        :not(pre) > code {
+            padding: 0.0625rem 0.25rem;
+            border-radius: 0.25rem;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        // Long lists and quotes: keep the rhythm readable in a narrow window.
+        blockquote {
+            padding-inline-start: 0.75rem;
+            border-inline-start: 3px solid var(--border-color, #dee2e6);
+            color: var(--gray-600, #6c757d);
+            margin-bottom: 0.5rem;
+        }
+
+        p:last-child,
+        ul:last-child,
+        ol:last-child,
+        table:last-child,
+        pre:last-child,
+        .o_dn_ai_table_wrap:last-child {
+            margin-bottom: 0;
+        }
+    }
+}

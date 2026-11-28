@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Backdrop of the AI menu entry. The conversation itself is shown by the
+         native chat window, so this page only explains that and reopens the
+         window if the user closed it. -->
+    <t t-name="dn_ai.ChatAction">
+        <div class="o_dn_ai_chat_action d-flex flex-column align-items-center justify-content-center h-100 text-center px-4">
+            <span class="oi oi-2x mb-3 opacity-50 text-primary" data-icon="wand_stars"/>
+            <h4 class="mb-2" t-out="this.labels.title"/>
+            <p class="text-muted mb-3" style="max-width: 32rem" t-out="this.labels.subtitle"/>
+            <button type="button" class="btn btn-primary"
+                    t-att-disabled="this.state.busy"
+                    t-on-click="this.open"
+                    t-out="this.labels.open"/>
+        </div>
+    </t>
+
+</templates>

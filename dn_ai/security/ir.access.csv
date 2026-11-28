@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_ai_agent_user,ai.agent user,ai.agent,base.group_user,r,
+access_ai_agent_system,ai.agent system,ai.agent,base.group_system,crud,
+access_ai_skill_user,ai.skill user,ai.skill,base.group_user,r,
+access_ai_skill_system,ai.skill system,ai.skill,base.group_system,crud,
+access_ai_composer_user,ai.composer user,ai.composer,base.group_user,r,
+access_ai_composer_system,ai.composer system,ai.composer,base.group_system,crud,
+access_ai_prompt_button_user,ai.prompt.button user,ai.prompt.button,base.group_user,r,
+access_ai_prompt_button_system,ai.prompt.button system,ai.prompt.button,base.group_system,crud,
+access_ai_session_user,ai.session user,ai.session,base.group_user,crud,"[('create_uid', '=', user.id)]"
+access_ai_session_system,ai.session system,ai.session,base.group_system,crud,
+access_ai_session_event_user,ai.session.event user,ai.session.event,base.group_user,crud,"[('ai_session_id.create_uid', '=', user.id)]"
+access_ai_session_event_system,ai.session.event system,ai.session.event,base.group_system,crud,

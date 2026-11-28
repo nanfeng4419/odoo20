@@ -1,0 +1,2294 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* dn_ai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 02:21+0000\n"
+"PO-Revision-Date: 2026-11-19 02:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: dn_ai
+#: model:ir.module.module,description:base.module_dn_ai
+msgid ""
+"\n"
+"DN AI\n"
+"=====\n"
+"\n"
+"An open-source re-implementation of the Odoo Enterprise AI assistant for\n"
+"Odoo 20 Community.\n"
+"\n"
+"Core capabilities\n"
+"-----------------\n"
+"* **Agents** — configurable assistants with a system prompt and skills.\n"
+"* **Skills** — bundles of instructions plus tools that teach the assistant a\n"
+"  workflow (search the database, create/update records, navigate the UI, ...).\n"
+"* **Tools** — any server action can be exposed to the model with a name,\n"
+"  description and JSON schema. 20 built-in tools ship with the module.\n"
+"* **Agentic loop** — a resumable, persisted state machine that keeps calling\n"
+"  the model, executes tool calls, pauses for user confirmation or answers, and\n"
+"  streams progress back into the chat.\n"
+"* **Chat panel** — a dedicated ``AI Chat`` client action, and the same\n"
+"  conversation is listed in Discuss (its ``ai_chat`` channel type is registered\n"
+"  with the mail store) so the transcript is stored as regular messages.\n"
+"* **Attachments** — pick, paste or drag files into the chat. Text, CSV, Word,\n"
+"  Excel, PowerPoint and OpenDocument files are parsed server-side (standard\n"
+"  library only); images and PDFs are sent as multimodal content when the\n"
+"  provider supports vision.\n"
+"* **Provider layer** — DeepSeek and Alibaba Qwen out of the box, plus any\n"
+"  OpenAI-compatible endpoint (Ollama, vLLM, ...). No IAP credits required.\n"
+"\n"
+"Not yet implemented (planned for phase 2): knowledge sources / RAG, and the\n"
+"per-business-app extension modules.\n"
+"\n"
+"License: LGPL-3. No Odoo Enterprise source code is used, copied or derived.\n"
+msgstr ""
+"\n"
+"DN AI\n"
+"=====\n"
+"\n"
+"面向 Odoo 20 社区版、净室复刻企业版 AI 助手的开源实现。\n"
+"\n"
+"核心能力\n"
+"--------\n"
+"* **智能体** —— 可配置系统提示词与技能的助手。\n"
+"* **技能** —— 指令与工具的组合，教会助手一套工作流（搜索数据、创建/更新记录、导航界面等）。\n"
+"* **工具** —— 任何服务器动作都可通过名称、描述和 JSON Schema 暴露给模型，内置 20 个工具。\n"
+"* **智能体循环** —— 可恢复、持久化的状态机：持续调用模型、执行工具、在需要确认或回答时暂停，并把进度回显到对话中。\n"
+"* **对话面板** —— 独立的 ``AI 对话`` 客户端动作；同一对话也出现在 Discuss 中（``ai_chat`` 渠道类型已注册到邮件 store），消息作为普通聊天记录保存。\n"
+"* **服务商层** —— 开箱支持 DeepSeek 与阿里云百炼，以及任何 OpenAI 兼容端点（Ollama、vLLM 等），无需 IAP 积分。\n"
+"\n"
+"尚未实现（阶段二计划）：知识源 / RAG、聊天附件、各业务模块扩展。\n"
+"\n"
+"许可证：LGPL-3。未使用、复制或衍生任何 Odoo 企业版源码。\n"
+""
+
+#. module: dn_ai
+#: model:ai.skill,instructions:dn_ai.ai_skill_create_records
+msgid ""
+"## Create Records\n"
+"\n"
+"You can create records.\n"
+"\n"
+"### Rules\n"
+"- Use `get_fields` to get the technical model name and the technical field names. Required fields must always be provided.\n"
+"- Gather every mandatory value before creating. If a required value is missing and cannot be inferred from the conversation or a search, ask the user — do not invent a placeholder.\n"
+"- Many2one values must be existing record ids. Resolve a name with `search` first.\n"
+"- Provide a short `explanation` describing what will be created; it is shown on the confirmation card.\n"
+"- Never create duplicates: search for an existing record matching the intent before creating a new one.\n"
+"- After creation, tell the user what was created using display names, not ids."
+msgstr ""
+"## 创建记录\n"
+"\n"
+"您可以创建记录。\n"
+"\n"
+"### 规则\n"
+"- 使用 `get_fields` 获取技术模型名和技术字段名。必填字段必须全部提供。\n"
+"- 创建前收集所有必填值。若缺失且无法从对话或搜索中推断，请询问用户——不要编造占位值。\n"
+"- Many2one 字段必须是已存在的记录 ID。请先用 `search` 解析名称。\n"
+"- 提供简短的 `explanation` 说明将创建什么；它会显示在确认卡上。\n"
+"- 不要创建重复记录：创建前先搜索是否有符合意图的已有记录。\n"
+"- 创建后请用显示名称（而非 ID）告知用户创建了什么。"
+
+#. module: dn_ai
+#: model:ai.skill,instructions:dn_ai.ai_skill_information_retrieval_query
+msgid ""
+"## Search Database\n"
+"\n"
+"You can retrieve information from any Odoo record.\n"
+"\n"
+"### Workflow\n"
+"1. If you do not know the technical model name, call `get_models`.\n"
+"2. Always call `get_fields` on a model before querying it: field names are technical identifiers, not labels.\n"
+"3. Use `search` to read records, and `read_group` whenever the question is about totals, counts or averages — never read hundreds of records to compute a sum yourself.\n"
+"4. When filtering on a date, compute the boundary with `compute_date`. The server runs in UTC while the user thinks in their own timezone; \"today\" means the user's today.\n"
+"\n"
+"### Rules\n"
+"- Never invent records, ids or field values. If a search returns nothing, say so and propose a broader search.\n"
+"- Never guess a field name. If `get_fields` does not list it, it does not exist.\n"
+"- Prefer a narrow domain over a broad one, and cap the number of fields you read to what the answer needs.\n"
+"- When the question mentions a person, a company or a document by name, resolve it with a search first instead of asking the user for an id.\n"
+"- Summarise the result in business terms. Do not paste raw ORM output."
+msgstr ""
+"## 搜索数据库\n"
+"\n"
+"您可以从任意 Odoo 记录中检索信息。\n"
+"\n"
+"### 工作流\n"
+"1. 若不知道技术模型名，请调用 `get_models`。\n"
+"2. 查询模型前务必调用 `get_fields`：字段名是技术标识符，不是界面标签。\n"
+"3. 用 `search` 读取记录；涉及总数、计数或平均值时用 `read_group`——不要自己读取成百上千条记录来求和。\n"
+"4. 按日期筛选时，用 `compute_date` 计算边界。服务器使用 UTC，而用户按自己的时区思考；“今天”指的是用户所在时区的今天。\n"
+"\n"
+"### 规则\n"
+"- 绝不编造记录、ID 或字段值。若搜索无结果，如实说明并建议更宽泛的搜索。\n"
+"- 绝不猜测字段名。`get_fields` 没列出的字段就是不存在。\n"
+"- 优先使用精确的域而非宽泛的域，并只读取回答所需的字段。\n"
+"- 当用户以名称提到某个人、公司或单据时，先用搜索解析，而不是向用户索要 ID。\n"
+"- 用业务语言总结结果，不要粘贴原始 ORM 输出。"
+
+#. module: dn_ai
+#: model:ai.skill,instructions:dn_ai.ai_skill_natural_language_query
+msgid ""
+"## Shape View\n"
+"\n"
+"You can navigate the user in the interface and interact with the current view.\n"
+"Use it whenever the user asks to \"see\", \"view\", \"show\", \"open\", \"filter\", \"group by\", \"chart\", \"compare\" — even when no view type is mentioned.\n"
+"\n"
+"### Workflow\n"
+"1. Call `get_menus` to find the menu the user means. Pick the most specific match, not the first one.\n"
+"2. If you are unsure which fields to group by, call `get_menu_details` (it lists the fields) or `compute_report_measures` for numeric measures.\n"
+"3. Open the view with `open_menu_list`, `open_menu_kanban`, `open_menu_pivot` or `open_menu_graph`. Pass a domain when the user asked for a subset.\n"
+"4. If the user is already looking at a screen and asks for a tweak, use `adjust_search` instead of opening a new view.\n"
+"\n"
+"### Rules\n"
+"- Always pass a real `menu_id` obtained from `get_menus`; never invent one.\n"
+"- Group-bys must be plain field names, or `field:interval` for dates (day, week, month, quarter, year).\n"
+"- Do not open a view and also describe the data at length: open the view, then add one short sentence about what it shows.\n"
+"- If no menu matches, say which menus you found instead and ask which one the user meant."
+msgstr ""
+"## 调整视图\n"
+"\n"
+"您可以在界面中引导用户并与当前视图交互。\n"
+"当用户要求“看”“查看”“显示”“打开”“筛选”“分组”“图表”“对比”时使用，即使没有明确提到视图类型。\n"
+"\n"
+"### 工作流\n"
+"1. 调用 `get_menus` 找到用户所指的菜单。选最匹配的一项，而不是第一项。\n"
+"2. 若不确定按哪些字段分组，调用 `get_menu_details`（会列出字段）或用 `compute_report_measures` 获取数值度量。\n"
+"3. 用 `open_menu_list`、`open_menu_kanban`、`open_menu_pivot` 或 `open_menu_graph` 打开视图。用户只要子集时请传入域。\n"
+"4. 如果用户正在看某个界面并要求调整，请用 `adjust_search`，而不是打开新视图。\n"
+"\n"
+"### 规则\n"
+"- 始终传入从 `get_menus` 获得的真实 `menu_id`；绝不要编造。\n"
+"- 分组字段必须是纯字段名，日期可用 `field:interval`（day、week、month、quarter、year）。\n"
+"- 不要打开视图后又长篇描述数据：打开视图后补一句简短说明即可。\n"
+"- 若没有匹配的菜单，请列出您找到的菜单并询问用户指的是哪一个。"
+
+#. module: dn_ai
+#: model:ai.skill,instructions:dn_ai.ai_skill_update_records
+msgid ""
+"## Update Records\n"
+"\n"
+"You can update existing records.\n"
+"\n"
+"### Rules\n"
+"- Before updating, call `get_fields` on the model to confirm the exact technical field names and which ones are readonly.\n"
+"- Build a precise domain that targets exactly the records the user meant. Updating \"all records\" is refused unless the user explicitly asked for it and the domain reflects it.\n"
+"- Read the records first and show the user what will change when the request is ambiguous.\n"
+"- Never write to computed or readonly fields, and never set a relational field with a raw id without checking the relation.\n"
+"- The runtime shows a confirmation card before executing. Do not ask for confirmation in chat.\n"
+"- After the update, state what changed in business terms, with the number of records touched."
+msgstr ""
+"## 更新记录\n"
+"\n"
+"您可以更新已有记录。\n"
+"\n"
+"### 规则\n"
+"- 更新前请调用模型的 `get_fields`，确认准确的技术字段名及哪些字段是只读的。\n"
+"- 构建精确的域，只命中用户所指的记录。除非用户明确要求更新“全部记录”且域如实反映，否则会被拒绝。\n"
+"- 请求含糊时，先读取记录并向用户展示将要修改的内容。\n"
+"- 绝不写入计算字段或只读字段；设置关联字段前必须检查关联关系，不能直接用原始 ID。\n"
+"- 运行时会在执行前显示确认卡。不要在对话里再要求确认。\n"
+"- 更新后请用业务语言说明改动内容及受影响的记录数。"
+
+#. module: dn_ai
+#: model:ir.model.constraint,message:dn_ai.constraint_ai_composer_composer_uniq
+msgid "A composer already exists for this action and model."
+msgstr "该动作和模型已存在上下文配置。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_composer_action
+msgid ""
+"A composer binds a UI entry point (chatter button, systray, email composer)\n"
+"               to an agent and a default context."
+msgstr ""
+"上下文配置把一个界面入口（聊天区按钮、顶栏按钮、邮件撰写器）\n"
+"               绑定到智能体和默认上下文。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_skill_action
+msgid ""
+"A skill teaches the assistant a workflow: instructions plus the tools it may"
+" use."
+msgstr "技能教会助手一套工作流：指令及其可使用的工具。"
+
+#. module: dn_ai
+#: model:ir.model.constraint,message:dn_ai.constraint_ai_skill_skill_name_uniq
+msgid "A skill with this title already exists."
+msgstr "同名技能已存在。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/assistant.xml:0
+#: code:addons/dn_ai/static/src/chat.js:0
+#: model:ir.model.fields.selection,name:dn_ai.selection__ir_actions_server__state__ai
+#: model:ir.ui.menu,name:dn_ai.menu_ai_root
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "AI"
+msgstr "AI"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_action_prompt
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_action_prompt
+msgid "AI Action Prompt"
+msgstr "AI 动作提示词"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_agent
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "AI Agent"
+msgstr "AI 智能体"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_list
+msgid "AI Agents"
+msgstr "AI 智能体"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+#: model:res.groups.privilege,name:dn_ai.privilege_dn_ai
+msgid "AI Assistant"
+msgstr "AI 助手"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+#: model:ir.actions.client,name:dn_ai.action_dn_ai_chat
+msgid "AI Chat"
+msgstr "AI 对话"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_composer
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_composer_view_form
+msgid "AI Composer"
+msgstr "AI 上下文"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_composer_view_list
+msgid "AI Composers"
+msgstr "AI 上下文"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_provider
+msgid "AI Provider"
+msgstr "AI 服务商"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_schema
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_schema
+msgid "AI Schema"
+msgstr "AI 架构"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_session
+msgid "AI Session"
+msgstr "AI 会话"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_session_event
+msgid "AI Session Event"
+msgstr "AI 会话事件"
+
+#. module: dn_ai
+#: model:ir.actions.act_window,name:dn_ai.action_dn_ai_settings
+msgid "AI Settings"
+msgstr "AI 设置"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_skill
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "AI Skill"
+msgstr "AI 技能"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_list
+msgid "AI Skills"
+msgstr "AI 技能"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_tool
+msgid "AI Tool"
+msgstr "AI 工具"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_description
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_description
+msgid "AI Tool Description"
+msgstr "AI 工具描述"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_name
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_name
+msgid "AI Tool Name"
+msgstr "AI 工具名称"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_thinking_text
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_thinking_text
+msgid "AI Tool Thinking Text"
+msgstr "AI 工具进度文案"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_adjust_search
+msgid "AI Tool: Adjust Search"
+msgstr "AI 工具：调整搜索"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_ask_user_question
+msgid "AI Tool: Ask User Question"
+msgstr "AI 工具：询问用户"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_compute_date
+msgid "AI Tool: Compute Date"
+msgstr "AI 工具：计算日期"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_compute_report_measures
+msgid "AI Tool: Compute Report Measures"
+msgstr "AI 工具：计算报表度量"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_create_records
+msgid "AI Tool: Create Records"
+msgstr "AI 工具：创建记录"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_get_fields
+msgid "AI Tool: Get Fields"
+msgstr "AI 工具：获取字段"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_get_menu_details
+msgid "AI Tool: Get Menu Details"
+msgstr "AI 工具：获取菜单详情"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_get_menus
+msgid "AI Tool: Get Menus"
+msgstr "AI 工具：获取菜单"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_get_models
+msgid "AI Tool: Get Models"
+msgstr "AI 工具：获取模型"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_load_skills
+msgid "AI Tool: Load Skills"
+msgstr "AI 工具：加载技能"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_open_menu_graph
+msgid "AI Tool: Open Menu Graph"
+msgstr "AI 工具：打开图表视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_open_menu_kanban
+msgid "AI Tool: Open Menu Kanban"
+msgstr "AI 工具：打开看板视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_open_menu_list
+msgid "AI Tool: Open Menu List"
+msgstr "AI 工具：打开列表视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_open_menu_pivot
+msgid "AI Tool: Open Menu Pivot"
+msgstr "AI 工具：打开透视视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_preview_records
+msgid "AI Tool: Prepare Record Previews"
+msgstr "AI 工具：准备记录预览"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_read_binary_content
+msgid "AI Tool: Read Binary Content"
+msgstr "AI 工具：读取二进制内容"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_read_group
+msgid "AI Tool: Read Group"
+msgstr "AI 工具：分组汇总"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_run_view_action
+msgid "AI Tool: Run View Action"
+msgstr "AI 工具：运行视图动作"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_search
+msgid "AI Tool: Search"
+msgstr "AI 工具：搜索"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_actions_server_update_records
+msgid "AI Tool: Update Records"
+msgstr "AI 工具：更新记录"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__tool_ids
+msgid "AI Tools"
+msgstr "AI 工具"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__discuss_channel__channel_type__ai_chat
+msgid "AI chat"
+msgstr "AI 对话"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "AI provider"
+msgstr "AI 服务商"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_base_url
+msgid "API Base URL"
+msgstr "API 基础地址"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_api_key
+msgid "API Key"
+msgstr "API 密钥"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__interface_key
+msgid "Action"
+msgstr "动作"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Action \"%(action)s\" done."
+msgstr "动作“%(action)s”已完成。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__active
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__active
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__active
+msgid "Active"
+msgstr "有效"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Activity created."
+msgstr "已创建活动。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.action_ai_tools
+msgid "Add a tool"
+msgstr "添加工具"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__ai_agent_id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__agent_id
+msgid "Agent"
+msgstr "智能体"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__name
+msgid "Agent Name"
+msgstr "智能体名称"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_discuss_channel__ai_agent_id
+msgid "Agent driving this conversation. Only written by controlled flows."
+msgstr "驱动该对话的智能体，仅由受控流程写入。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Agent loop limits"
+msgstr "智能体循环限制"
+
+#. module: dn_ai
+#: model:ir.actions.act_window,name:dn_ai.ai_agent_action
+#: model:ir.ui.menu,name:dn_ai.menu_ai_agents
+msgid "Agents"
+msgstr "智能体"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__allowed_agent_ids
+msgid "Agents this agent may delegate work to."
+msgstr "该智能体可委派工作的其他智能体。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_read_group
+msgid "Aggregating records"
+msgstr "正在汇总记录"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_discuss_channel__ai_agent_id
+msgid "Ai Agent"
+msgstr "AI 智能体"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__ai_composer_id
+msgid "Ai Composer"
+msgstr "AI 上下文"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__ai_session_id
+#: model:ir.model.fields,field_description:dn_ai.field_discuss_channel__ai_session_ids
+msgid "Ai Session"
+msgstr "AI 会话"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_has_schema
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_has_schema
+msgid "Ai Tool Has Schema"
+msgstr "AI 工具含 Schema"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_is_candidate
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_is_candidate
+msgid "Ai Tool Is Candidate"
+msgstr "AI 工具为候选项"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_provider__qwen
+msgid "Alibaba Qwen (DashScope)"
+msgstr "阿里云百炼（DashScope）"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__allowed_agent_ids
+msgid "Allowed Agents"
+msgstr "可用智能体"
+
+#. module: dn_ai
+#: model:ir.model.constraint,message:dn_ai.constraint_discuss_channel_ai_channel_type_check
+msgid "An AI agent can only be attached to an AI chat."
+msgstr "AI 智能体只能关联到 AI 对话。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_agent_action
+msgid ""
+"An agent combines a system prompt, skills and tools. Chat with it from the\n"
+"               AI menu or from the systray."
+msgstr ""
+"智能体由系统提示词、技能和工具组成。可从\n"
+"               AI 菜单或顶栏图标与它对话。"
+
+#. module: dn_ai
+#: model:ir.model.constraint,message:dn_ai.constraint_ai_agent_agent_name_uniq
+msgid "An agent with this name already exists."
+msgstr "同名智能体已存在。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.action_ai_tools
+msgid ""
+"Any server action can be exposed to the assistant. Define a name, a\n"
+"               description and the JSON schema of its arguments."
+msgstr ""
+"任何服务器动作都可以暴露给助手。定义名称、\n"
+"               描述及其参数的 JSON Schema 即可。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/assistant.js:0
+#: code:addons/dn_ai/static/src/chat_dialog.js:0
+#: code:addons/dn_ai/static/src/chatter_ai_button.js:0
+msgid "Ask AI"
+msgstr "询问 AI"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Ask about your records, or tell me what to change."
+msgstr "询问您的业务数据，或告诉我需要修改什么。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Ask anything about your data…"
+msgstr "询问任何关于您数据的问题…"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_ask_user_question
+msgid ""
+"Ask the user a question and wait. Use it only when the answer cannot be "
+"resolved by searching the database."
+msgstr "向用户提问并等待。仅当无法通过搜索数据库得到答案时使用。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_ask_user_question
+msgid "Asking you a question"
+msgstr "正在向您提问"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Attach files"
+msgstr "附加文件"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ir_attachment
+msgid "Attachment"
+msgstr "附件"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_attachment_max_chars
+msgid "Attachment Text Limit"
+msgstr "附件文本上限"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Attachments"
+msgstr "附件"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__auto_confirm
+msgid "Automatically confirm tool calls for the session"
+msgstr "本会话自动确认工具调用"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_open_menu_pivot
+msgid "Building the pivot view"
+msgstr "正在构建透视视图"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__sequence
+msgid "Built-in agents ship with a sequence below 10 to be listed first."
+msgstr "内置智能体的序号小于 10，以便排在前面。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_skill__is_native_skill
+msgid "Built-in skill with fixed behavior that cannot be edited."
+msgstr "内置技能行为固定，不可编辑。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_skill.py:0
+msgid "Built-in skills cannot be deleted."
+msgstr "内置技能不能删除。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_skill.py:0
+msgid ""
+"Built-in skills cannot be modified. Duplicate the skill to customize it."
+msgstr "内置技能不能修改。请复制后再自定义。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__channel_id
+msgid "Channel"
+msgstr "频道"
+
+#. module: dn_ai
+#: model:ir.ui.menu,name:dn_ai.menu_ai_chat
+msgid "Chat"
+msgstr "对话"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_discuss_channel__channel_type
+msgid ""
+"Chat is private and unique between 2 persons. Group is private among invited"
+" persons. Channel can be freely joined (depending on its configuration)."
+msgstr "在 2 个人之间的聊天是私密且唯一的。受邀者之间群聊是私密的。频道可以自由加入（取决于其配置）。"
+
+#. module: dn_ai
+#: model:ai.composer,name:dn_ai.ai_composer_chatter
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_composer__interface_key__chatter_ai_button
+msgid "Chatter AI button"
+msgstr "聊天区 AI 按钮"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_composer__interface_key__chatter_summarize
+msgid "Chatter summarize"
+msgstr "聊天区摘要"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__client_tool_queue
+msgid "Client tools to run in the browser"
+msgstr "要在浏览器中执行的客户端工具"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/assistant.js:0
+msgid "Close"
+msgstr "关闭"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__composer_id
+msgid "Composer"
+msgstr "上下文配置"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Computed date"
+msgstr "计算得到日期"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_compute_date
+msgid "Computing the date"
+msgstr "正在计算日期"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_res_config_settings
+msgid "Config Settings"
+msgstr "配置设定"
+
+#. module: dn_ai
+#: model:ir.ui.menu,name:dn_ai.menu_ai_configuration
+msgid "Configuration"
+msgstr "配置"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_composer_action
+msgid "Configure an AI entry point"
+msgstr "配置 AI 入口"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_provider.py:0
+msgid "Connection failed"
+msgstr "连接失败"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_provider.py:0
+msgid "Connection successful"
+msgstr "连接成功"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__default_prompt
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_composer_view_form
+msgid "Context"
+msgstr "上下文"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_composer_view_form
+msgid "Context sent along with the user's selection…"
+msgstr "随用户选择一起发送的上下文…"
+
+#. module: dn_ai
+#: model:ir.actions.act_window,name:dn_ai.ai_composer_action
+#: model:ir.ui.menu,name:dn_ai.menu_ai_composers
+msgid "Contexts"
+msgstr "上下文"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_discuss_channel__channel_type
+msgid "Conversation Type"
+msgstr "对话类型"
+
+#. module: dn_ai
+#: model:ai.skill,name:dn_ai.ai_skill_create_records
+msgid "Create Records"
+msgstr "创建记录"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_skill_action
+msgid "Create a skill"
+msgstr "创建技能"
+
+#. module: dn_ai
+#: model:ai.skill,description:dn_ai.ai_skill_create_records
+msgid "Create new records from the conversation."
+msgstr "从对话中创建新记录。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_create_records
+msgid ""
+"Create one or more records. The user is asked to confirm before anything is "
+"written."
+msgstr "创建一条或多条记录。写入前会请求用户确认。"
+
+#. module: dn_ai
+#: model_terms:ir.actions.act_window,help:dn_ai.ai_agent_action
+msgid "Create your first AI agent"
+msgstr "创建您的第一个 AI 智能体"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Created %s"
+msgstr "已创建 %s"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__create_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__create_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__create_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__create_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__create_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__create_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__create_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__create_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__create_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__create_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__create_date
+msgid "Created on"
+msgstr "创建日期"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Creating records requires user confirmation."
+msgstr "创建记录需要用户确认。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_create_records
+msgid "Creating the record"
+msgstr "正在创建记录"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_provider__custom
+msgid "Custom OpenAI-compatible endpoint"
+msgstr "自定义 OpenAI 兼容端点"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__system_prompt
+msgid "Customize to control relevance and formatting."
+msgstr "用于调节相关性与输出格式。"
+
+#. module: dn_ai
+#: model:ir.module.module,shortdesc:base.module_dn_ai
+msgid "DN AI"
+msgstr "DN AI"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_dn_ai_provider
+msgid "DN AI Provider Configuration"
+msgstr "DN AI 服务商配置"
+
+#. module: dn_ai
+#: model:ir.actions.server,name:dn_ai.ir_cron_ai_vacuum_ir_actions_server
+msgid "DN AI: vacuum idle AI conversations"
+msgstr "DN AI：清理闲置的 AI 会话"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_session__state
+msgid "Data persisted between tool calls."
+msgstr "在工具调用之间持久化的数据。"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_provider__deepseek
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "DeepSeek, Qwen or any OpenAI-compatible endpoint."
+msgstr "DeepSeek、通义千问或任何 OpenAI 兼容端点。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "Delegation"
+msgstr "委派"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "Describe the persona, tone and rules of this agent…"
+msgstr "描述该智能体的角色、语气和规则…"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__subtitle
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__description
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "Description"
+msgstr "描述"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "Description for the model"
+msgstr "提供给模型的描述"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "讨论频道"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_tool__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_discuss_channel__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_dn_ai_provider__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_open_menu_graph
+msgid "Drawing the chart"
+msgstr "正在绘制图表"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Drop the files here"
+msgstr "将文件拖到此处"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_composer__interface_key__email_composer_ai
+msgid "Email composer assistant"
+msgstr "邮件撰写助手"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__embedding_model
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_embedding_model
+msgid "Embedding Model"
+msgstr "向量模型"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__event_ids
+msgid "Event"
+msgstr "事件"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "Explain precisely what this tool does and when to use it…"
+msgstr "准确说明该工具的用途和使用时机…"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Fields of %s"
+msgstr "%s 的字段"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（业务伙伴）"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "Full instructions injected once the skill is loaded…"
+msgstr "技能加载后注入的完整指令…"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Generation"
+msgstr "生成"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Group %s"
+msgstr "分组 %s"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_read_group
+msgid ""
+"Group records and compute aggregates. Use it for counts, sums and averages "
+"instead of reading every record."
+msgstr "对记录分组并计算聚合值。需要计数、求和或平均值时使用，不要逐条读取。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Guardrails against runaway tool loops."
+msgstr "防止工具循环失控的保护措施。"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_composer__interface_key__html_field_ai
+msgid "HTML field assistant"
+msgstr "HTML 字段助手"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "I could not reach the AI service: %(error)s"
+msgstr "无法连接 AI 服务：%(error)s"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_tool__id
+#: model:ir.model.fields,field_description:dn_ai.field_discuss_channel__id
+#: model:ir.model.fields,field_description:dn_ai.field_dn_ai_provider__id
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:dn_ai.field_ir_attachment__id
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__partner_id
+msgid "Identity used by the agent when it posts messages in Discuss."
+msgstr "智能体在 Discuss 中发消息时使用的身份。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "勾选后，新消息将需要您处理。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "勾选后，部分消息存在投递错误。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__image_128
+msgid "Image"
+msgstr "图片"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_skill__instructions
+msgid "Injected in full once the skill is loaded."
+msgstr "技能加载后完整注入。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_get_fields
+msgid "Inspecting the fields of the model"
+msgstr "正在检查模型字段"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_get_menu_details
+msgid "Inspecting the selected menus"
+msgstr "正在检查所选菜单"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__instructions
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "Instructions"
+msgstr "指令"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Invalid JSON schema (malformed JSON)."
+msgstr "无效的 JSON Schema（JSON 格式错误）。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Invalid JSON schema (must be an object)."
+msgstr "无效的 JSON Schema（必须是对象）。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_is_follower
+msgid "Is Follower"
+msgstr "是否为关注者"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__is_native_skill
+msgid "Is Native Skill"
+msgstr "是否为内置技能"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ir_actions_server__ai_tool_schema
+#: model:ir.model.fields,help:dn_ai.field_ir_cron__ai_tool_schema
+msgid "JSON Schema describing the arguments the model must provide."
+msgstr "描述模型必须提供的参数的 JSON Schema。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "JSON Schema of the arguments"
+msgstr "参数的 JSON Schema"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__metadata
+msgid "JSON representation of the event"
+msgstr "事件的 JSON 表示"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__lang
+msgid "Language"
+msgstr "语言"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Language model"
+msgstr "语言模型"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__write_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__write_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__write_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__write_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__write_uid
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__write_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__write_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__write_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__write_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session_event__write_date
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__write_date
+msgid "Last Updated on"
+msgstr "最后更新日期"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_temperature
+msgid "Leave empty for the provider default."
+msgstr "留空则使用服务商默认值。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_base_url
+msgid "Leave empty to use the default endpoint of the selected provider."
+msgstr "留空则使用所选服务商的默认端点。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_get_models
+msgid ""
+"List every database model the current user is allowed to read. Call this "
+"first when you do not know the technical name of a model."
+msgstr "列出当前用户有权读取的所有数据库模型。不知道模型的技术名称时优先调用。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_get_menus
+msgid ""
+"List the menus the current user can open, with their action, model and "
+"available view types. Use it to navigate the user to the right screen."
+msgstr "列出当前用户可打开的菜单及其动作、模型和可用视图类型。用于将用户导航到正确的界面。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_compute_report_measures
+msgid ""
+"List the numeric fields that can be used as measures in a pivot or graph "
+"view."
+msgstr "列出可在透视视图或图表视图中用作度量的数值字段。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_compute_report_measures
+msgid "Listing the available measures"
+msgstr "正在列出可用度量"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_load_skills
+msgid ""
+"Load one or more skills by id. Their instructions are returned and their "
+"tools become available. Call it at most once per request."
+msgstr "按 ID 加载一个或多个技能。返回其指令并开放其工具。每次请求最多调用一次。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Loaded skills"
+msgstr "已加载技能"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_load_skills
+msgid "Loading the relevant skill"
+msgstr "正在加载相关技能"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_get_models
+msgid "Looking up available models"
+msgstr "正在查找可用模型"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__loop_state
+msgid "Loop State"
+msgstr "循环状态"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_max_tokens
+msgid "Max Tokens"
+msgstr "最大令牌数"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_max_rounds
+msgid "Max Tool Rounds"
+msgstr "最大工具轮次"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_max_tools_per_call
+msgid "Max Tools per Round"
+msgstr "每轮最大工具数"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_attachment_max_chars
+msgid ""
+"Maximum number of characters extracted from one uploaded file. Longer "
+"documents are truncated."
+msgstr "从单个上传文件中提取的最大字符数。超长文档将被截断。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Measures"
+msgstr "度量"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Menu details"
+msgstr "菜单详情"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Menus"
+msgstr "菜单"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_has_error
+msgid "Message Delivery error"
+msgstr "消息投递错误"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__focused_model_id
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__res_model
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_model
+msgid "Model"
+msgstr "模型"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Models"
+msgstr "模型"
+
+#. module: dn_ai
+#: model:ai.skill,description:dn_ai.ai_skill_update_records
+msgid "Modify field values on existing records."
+msgstr "修改已有记录的字段值。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_adjust_search
+msgid ""
+"Modify the view the user is currently looking at: add or remove filters, "
+"change group by, switch view type."
+msgstr "修改用户当前查看的视图：增删筛选、修改分组、切换视图类型。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__name
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__name
+msgid "Name"
+msgstr "名称"
+
+#. module: dn_ai
+#: model:ai.skill,description:dn_ai.ai_skill_natural_language_query
+msgid ""
+"Navigate the user in the UI and shape the view: open a menu, filter, group, "
+"chart, pivot."
+msgstr "在界面中引导用户并调整视图：打开菜单、筛选、分组、图表、透视。"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_vision__false
+#: model:res.groups.privilege,placeholder:dn_ai.privilege_dn_ai
+msgid "No"
+msgstr "否"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "No AI agent is configured."
+msgstr "尚未配置 AI 智能体。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "No AI agent is configured. Create one in the AI application first."
+msgstr "尚未配置 AI 智能体。请先在 AI 应用中创建一个。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "No file was uploaded."
+msgstr "未上传任何文件。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "No, I want something else"
+msgstr "不，我想要别的"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "Nothing is waiting for your input."
+msgstr "当前没有等待您输入的内容。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_needaction_counter
+msgid "Number of Actions"
+msgstr "动作数"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "投递失败的消息数"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_provider__ollama
+msgid "Ollama (local)"
+msgstr "Ollama（本地）"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "One line describing what this agent does"
+msgstr "一句话描述该智能体的职责"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_open_menu_graph
+msgid ""
+"Open a graph view for a menu. Choose the chart type, the group by and the "
+"measures."
+msgstr "为菜单打开图表视图。请选择图表类型、分组字段和度量。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_run_view_action
+msgid "Open a menu using its default action and view type."
+msgstr "按菜单的默认动作和视图类型打开菜单。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_open_menu_pivot
+msgid ""
+"Open a pivot view for a menu with the given rows, columns and measures."
+msgstr "按指定的行、列和度量为菜单打开透视视图。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_open_menu_kanban
+msgid "Open the kanban view of a menu in the user's browser."
+msgstr "在用户浏览器中打开菜单的看板视图。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_open_menu_list
+msgid ""
+"Open the list view of a menu in the user's browser, optionally filtered by a"
+" domain."
+msgstr "在用户浏览器中打开菜单的列表视图，可按域筛选。"
+
+#. module: dn_ai
+#: model:ir.module.module,summary:base.module_dn_ai
+msgid ""
+"Open-source AI assistant for Odoo Community — agents, skills, tools, agentic"
+" loop (LGPL-3)"
+msgstr "面向 Odoo 社区版的开源 AI 助手——智能体、技能、工具与智能体循环（LGPL-3）"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_provider__openai
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Opened the graph view for %s"
+msgstr "已打开%s图表视图"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Opened the kanban view for %s"
+msgstr "已打开%s看板"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Opened the list view for %s"
+msgstr "已打开%s列表"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Opened the pivot view for %s"
+msgstr "已打开%s透视视图"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Opened view"
+msgstr "已打开视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_open_menu_kanban
+msgid "Opening the kanban view"
+msgstr "正在打开看板视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_open_menu_list
+msgid "Opening the list view"
+msgstr "正在打开列表视图"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_run_view_action
+msgid "Opening the view"
+msgstr "正在打开视图"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_prompt_button__lang
+msgid ""
+"Optional translation language (ISO code) to select when sending out an "
+"email. If not set, the main partner's language will be used. This should "
+"usually be a placeholder expression that provides the appropriate language, "
+"e.g. {{ object.partner_id.lang }}."
+msgstr "发送邮件时选用的翻译语言（ISO 代码）。留空则使用主要业务伙伴的语言。通常应是一个能提供正确语言的占位表达式，例如 {{ object.partner_id.lang }}。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_session__client_tool_queue
+msgid ""
+"Ordered list of browser-side actions produced by the current turn; the "
+"client drains it, then acknowledges with a resume call."
+msgstr "当前轮产生的浏览器端动作有序列表；客户端消费完后通过恢复调用回执。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__parent_session_id
+msgid "Parent Session"
+msgstr "父会话"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__partner_id
+msgid "Partner"
+msgstr "业务伙伴"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Please wait for the uploads to finish."
+msgstr "请等待上传完成。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_preview_records
+msgid ""
+"Prepare clickable previews of records so the user can open them from the "
+"chat."
+msgstr "准备可点击的记录预览，方便用户从对话中打开。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_preview_records
+msgid "Preparing the preview"
+msgstr "正在准备预览"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Preview"
+msgstr "预览"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ir_actions_server__ai_tool_thinking_text
+#: model:ir.model.fields,help:dn_ai.field_ir_cron__ai_tool_thinking_text
+msgid "Progress message shown while the tool runs."
+msgstr "工具运行时显示的进度文案。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__prompt
+msgid "Prompt"
+msgstr "提示词"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_prompt_button__prompt
+msgid ""
+"Prompt sent to the agent. QWeb expressions such as {{object.name}} are "
+"rendered against the record."
+msgstr "发送给智能体的提示词。{{object.name}} 之类的 QWeb 表达式会按记录渲染。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ir_actions_server__ai_action_prompt
+#: model:ir.model.fields,help:dn_ai.field_ir_cron__ai_action_prompt
+msgid "Prompt used by the \"AI\" action type."
+msgstr "“AI”动作类型使用的提示词。"
+
+#. module: dn_ai
+#: model:ai.skill,description:dn_ai.ai_skill_information_retrieval_query
+msgid ""
+"Read data from any Odoo record: search, filter, aggregate and read field "
+"values."
+msgstr "读取任意 Odoo 记录的数据：搜索、筛选、聚合及读取字段值。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_read_binary_content
+msgid ""
+"Read the text content of a binary field (PDF, image, attachment) linked to a"
+" record."
+msgstr "读取记录上二进制字段（PDF、图片、附件）的文本内容。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_read_binary_content
+msgid "Reading the attached file"
+msgstr "正在读取附件"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_get_menus
+msgid "Reading the menu tree"
+msgstr "正在读取菜单树"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__ready
+msgid "Ready"
+msgstr "就绪"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Refined the search on %s"
+msgstr "已调整%s的搜索条件"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_adjust_search
+msgid "Refining the current view"
+msgstr "正在调整当前视图"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Remove"
+msgstr "移除"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__render_model
+msgid "Rendering Model"
+msgstr "渲染模型"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__request_context
+msgid "Request Context"
+msgstr "请求上下文"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__request_round
+msgid "Request Round"
+msgstr "请求轮次"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__request_round_limit
+msgid "Request Round Limit"
+msgstr "请求轮次上限"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_timeout
+msgid "Request Timeout (s)"
+msgstr "请求超时（秒）"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__request_user_id
+msgid "Request User"
+msgstr "请求用户"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_embedding_model
+msgid "Required for knowledge sources (RAG)."
+msgstr "知识源（RAG）所需。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_requires_confirmation
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_requires_confirmation
+msgid "Requires confirmation"
+msgstr "需要确认"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__res_id
+msgid "Res"
+msgstr "响应"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__restrict_to_sources
+msgid "Restrict to Sources"
+msgstr "限定来源"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__resume_token
+msgid "Resume Token"
+msgstr "恢复令牌"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_get_menu_details
+msgid "Return the action, model and fields behind one or more menus."
+msgstr "返回一个或多个菜单背后的动作、模型和字段。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_get_fields
+msgid ""
+"Return the technical fields of a model: name, type, label, relations, "
+"selection values. Always call this before searching, grouping or writing on "
+"a model you have not inspected yet."
+msgstr "返回模型的技术字段：名称、类型、标签、关联关系、选项值。对尚未检查过的模型执行搜索、分组或写入前，务必先调用。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Sampling"
+msgstr "采样"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Search %s"
+msgstr "搜索 %s"
+
+#. module: dn_ai
+#: model:ai.skill,name:dn_ai.ai_skill_information_retrieval_query
+msgid "Search Database"
+msgstr "搜索数据库"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_search
+msgid ""
+"Search and read records of a model. Provide an Odoo domain as JSON (e.g. "
+"[[\"name\",\"ilike\",\"Acme\"]]) and the exact field names to read."
+msgstr "搜索并读取模型记录。请以 JSON 形式提供 Odoo 域（例如 [[\"name\",\"ilike\",\"Acme\"]]）及要读取的准确字段名。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_search
+msgid "Searching records"
+msgstr "正在搜索记录"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Send"
+msgstr "发送"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_vision
+msgid "Send Images to the Model"
+msgstr "向模型发送图片"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__sequence
+#: model:ir.model.fields,field_description:dn_ai.field_ai_prompt_button__sequence
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__sequence
+msgid "Sequence"
+msgstr "序列"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ir_actions_server
+msgid "Server Action"
+msgstr "服务器动作"
+
+#. module: dn_ai
+#: model:ir.ui.menu,name:dn_ai.menu_ai_settings
+msgid "Settings"
+msgstr "设置"
+
+#. module: dn_ai
+#: model:ai.skill,name:dn_ai.ai_skill_natural_language_query
+msgid "Shape View"
+msgstr "调整视图"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Should I run \"%s\"?"
+msgstr "是否执行“%s”？"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ir_actions_server__ai_tool_requires_confirmation
+#: model:ir.model.fields,help:dn_ai.field_ir_cron__ai_tool_requires_confirmation
+msgid "Show a confirmation card before executing this tool."
+msgstr "执行该工具前显示确认卡。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__show_agent_steps
+msgid "Show agent steps"
+msgstr "显示智能体步骤"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_skill__description
+msgid "Shown to the model to decide whether this skill is relevant."
+msgstr "提供给模型，用于判断该技能是否相关。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "Shown to the model to decide whether this skill is relevant…"
+msgstr "提供给模型，用于判断该技能是否相关…"
+
+#. module: dn_ai
+#: model:ir.actions.act_window,name:dn_ai.ai_skill_action
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__skill_ids
+#: model:ir.ui.menu,name:dn_ai.menu_ai_skills
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "Skills"
+msgstr "技能"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "Start a chat"
+msgstr "开始对话"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__state
+msgid "State"
+msgstr "状态"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "Status"
+msgstr "状态"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_api_key
+msgid "Stored in a system parameter; never shown to non-admin users."
+msgstr "存储在系统参数中，绝不对非管理员用户显示。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_prompt_button_view_form
+msgid "Suggested Prompt"
+msgstr "建议提示词"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_prompt_button_view_list
+msgid "Suggested Prompts"
+msgstr "建议提示词"
+
+#. module: dn_ai
+#: model:ir.model,name:dn_ai.model_ai_prompt_button
+msgid "Suggested prompt shown above the chat input"
+msgstr "显示在输入框上方的建议提示词"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__available_prompt_ids
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_composer_view_form
+msgid "Suggested prompts"
+msgstr "建议提示词"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/discuss_channel.py:0
+msgid "System"
+msgstr "系统"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__is_system_agent
+msgid "System Agent"
+msgstr "系统智能体"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_agent__system_prompt
+msgid "System Prompt"
+msgstr "系统提示词"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_composer__is_system_default
+msgid "System default"
+msgstr "系统默认"
+
+#. module: dn_ai
+#: model:ai.composer,name:dn_ai.ai_composer_systray
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_composer__interface_key__systray_ai_button
+msgid "Systray AI button"
+msgstr "顶栏 AI 按钮"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_res_config_settings__dn_ai_temperature
+msgid "Temperature"
+msgstr "温度"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "Test connection"
+msgstr "测试连接"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chatter_ai_button.js:0
+msgid "The AI chat could not be opened."
+msgstr "无法打开 AI 对话。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "The AI request failed."
+msgstr "AI 请求失败。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid ""
+"The AI used too many successive tool rounds. Please try a more precise "
+"request."
+msgstr "AI 连续调用工具的轮次过多，请尝试更精确的描述。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "The action '%s' cannot be used as an AI tool."
+msgstr "动作“%s”不能用作 AI 工具。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "The action '%s' must have an AI Tool Name."
+msgstr "动作“%s”必须设置 AI 工具名称。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "The assistant reads and writes data with your own access rights."
+msgstr "助手以您自己的权限读写数据。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+msgid "The built-in agent cannot be archived."
+msgstr "系统内置智能体不能归档。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+msgid "The built-in agent cannot be deleted."
+msgstr "系统内置智能体不能删除。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "The file is empty."
+msgstr "文件为空。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "The file is too large (%(size)s). The limit is %(limit)s."
+msgstr "文件过大（%(size)s），上限为 %(limit)s。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "The message is empty."
+msgstr "消息为空。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid ""
+"The tool name may only contain letters, digits and underscores (max 64 "
+"characters)."
+msgstr "工具名称只能包含字母、数字和下划线（最多 64 个字符）。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/attachment_utils.js:0
+msgid "The upload failed (HTTP %s)."
+msgstr "上传失败（HTTP %s）。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "The upload failed."
+msgstr "上传失败。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/attachment_utils.js:0
+msgid "The upload failed. Please reload the page and try again."
+msgstr "上传失败。请刷新页面后重试。"
+
+#. module: dn_ai
+#: model:ai.composer,default_prompt:dn_ai.ai_composer_chatter
+msgid ""
+"The user opened the AI assistant from the chatter of the current record."
+msgstr "用户从当前记录的聊天区打开了 AI 助手。"
+
+#. module: dn_ai
+#: model:ai.composer,default_prompt:dn_ai.ai_composer_systray
+msgid ""
+"The user opened the AI assistant from the top bar, without focusing any "
+"record."
+msgstr "用户从顶栏打开了 AI 助手，未聚焦任何记录。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Thinking…"
+msgstr "思考中…"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "This AI chat has no agent attached."
+msgstr "该 AI 对话未关联智能体。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "This AI conversation does not exist."
+msgstr "该 AI 对话不存在。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "This AI conversation has no session."
+msgstr "该 AI 对话没有会话。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "This action cannot be executed by the AI."
+msgstr "该动作无法由 AI 执行。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "This action is interactive and cannot be executed by the agent."
+msgstr "该动作是交互式的，智能体无法执行。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "This attachment does not exist."
+msgstr "该附件不存在。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+#: code:addons/dn_ai/models/discuss_channel.py:0
+msgid "This conversation is not an AI chat."
+msgstr "该对话不是 AI 对话。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "This session has no agent."
+msgstr "该会话没有智能体。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__name
+msgid "Title"
+msgstr "标题"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+msgid "Too many tool rounds."
+msgstr "工具轮次过多。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_session__pending_tool_call
+msgid "Tool call waiting on the client"
+msgstr "等待客户端的工具调用"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "Tool definition"
+msgstr "工具定义"
+
+#. module: dn_ai
+#: model:ir.actions.act_window,name:dn_ai.action_ai_tools
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__ai_tool_ids
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__ai_tool_ids
+#: model:ir.ui.menu,name:dn_ai.menu_ai_tools
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "Tools"
+msgstr "工具"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_compute_date
+msgid ""
+"Turn a relative expression (\"next Monday\", \"start of last quarter\") into"
+" an absolute date or datetime in the user's timezone. Use it whenever a "
+"domain filters on a date, because \"today\" on the server is UTC."
+msgstr "把相对时间表达（“下周一”“上季度初”）转换为用户时区下的绝对日期或时间。只要域里按日期筛选就应使用，因为服务器上的“今天”是 UTC。"
+
+#. module: dn_ai
+#: model:ir.model.constraint,message:dn_ai.constraint_ir_act_server_ai_tool_name_unique
+msgid "Two AI tools cannot share the same name."
+msgstr "两个 AI 工具不能同名。"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ai_skill__type
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__state
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__state
+msgid "Type"
+msgstr "类型"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ir_actions_server__state
+#: model:ir.model.fields,help:dn_ai.field_ir_cron__state
+msgid ""
+"Type of server action. The following values are available:\n"
+"- 'Update a Record': update the values of a record\n"
+"- 'Create Activity': create an activity (Discuss)\n"
+"- 'Send Email': post a message, a note or send an email (Discuss)\n"
+"- 'Send SMS': send SMS, log them on documents (SMS)- 'Add/Remove Followers': add or remove followers to a record (Discuss)\n"
+"- 'Create Record': create a new record with new values\n"
+"- 'Execute Code': a block of Python code that will be executed\n"
+"- 'Send Webhook Notification': send a POST request to an external system, also known as a Webhook\n"
+"- 'Multi Actions': define an action that triggers several other server actions\n"
+msgstr ""
+"服务器操作类型。可使用以下值：\n"
+"- 更新记录：更新记录的值\n"
+"- 创建活动：创建活动（讨论）\n"
+"- 发送电子邮件：发布信息、备注或发送电子邮件（讨论）\n"
+"- 发送短信：发送短信，将其记录在文件中（短信）- 添加/删除关注者：添加或删除记录中的关注者（讨论）\n"
+"- 创建记录：使用新值创建新记录\n"
+"- 执行代码：将执行的 Python 代码块\n"
+"- 发送 Webhook 通知：向外部系统发送 POST 请求，也称为 Webhook\n"
+"- 多步操作：定义一个可触发多个其他服务器操作的操作\n"
+""
+
+#. module: dn_ai
+#: model:ai.skill,name:dn_ai.ai_skill_update_records
+msgid "Update Records"
+msgstr "更新记录"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_description:dn_ai.ir_actions_server_update_records
+msgid ""
+"Update fields on existing records. Always pass a precise domain; updating "
+"every record is refused. The user confirms first."
+msgstr "更新已有记录的字段。必须传入精确的域，拒绝全表更新。用户需先确认。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Updated records"
+msgstr "已更新记录"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Updating records requires user confirmation."
+msgstr "更新记录需要用户确认。"
+
+#. module: dn_ai
+#: model:ir.actions.server,ai_tool_thinking_text:dn_ai.ir_actions_server_update_records
+msgid "Updating the records"
+msgstr "正在更新记录"
+
+#. module: dn_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_actions_server__use_in_ai
+#: model:ir.model.fields,field_description:dn_ai.field_ir_cron__use_in_ai
+msgid "Use in AI"
+msgstr "用于 AI"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__waiting_answer
+msgid "Waiting for Answer"
+msgstr "等待回答"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__waiting_child
+msgid "Waiting for Child Session"
+msgstr "等待子会话"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__waiting_client_result
+msgid "Waiting for Client Result"
+msgstr "等待客户端结果"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__waiting_confirmation
+msgid "Waiting for Confirmation"
+msgstr "等待确认"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__ai_session__loop_state__waiting_model
+msgid "Waiting for Model"
+msgstr "等待模型"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_tool.py:0
+msgid "Waiting for your answer"
+msgstr "等待您的回答"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Waiting for your confirmation"
+msgstr "等待您的确认"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_ai_agent__restrict_to_sources
+msgid "When enabled the agent only answers from its knowledge sources."
+msgstr "启用后，智能体仅根据知识源回答。"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_vision
+msgid ""
+"When enabled, uploaded images and PDFs are sent to the provider as "
+"multimodal content (or uploaded through its Files API). Turn it off for "
+"text-only endpoints: PDFs are then read locally and sent as text instead. "
+"Leave empty to follow the provider default."
+msgstr "开启后，上传的图片与 PDF 会以多模态内容发送给服务商（或通过其 Files API 上传）。若服务商仅支持文本，请关闭此项：PDF 将在本地读取并以文字形式发送。留空则遵循服务商默认值。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat.js:0
+msgid "Working steps"
+msgstr "工作步骤"
+
+#. module: dn_ai
+#: model:ir.model.fields.selection,name:dn_ai.selection__res_config_settings__dn_ai_vision__true
+msgid "Yes"
+msgstr "是"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Yes, always approve in this chat"
+msgstr "是，本对话中始终允许"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_session.py:0
+#: code:addons/dn_ai/models/ir_actions_server.py:0
+msgid "Yes, do it"
+msgstr "是，执行"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/models/ai_agent.py:0
+msgid "You are not allowed to chat with this agent."
+msgstr "您无权与该智能体对话。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "You are not allowed to read this attachment."
+msgstr "无权读取该附件。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "You are not allowed to use this agent."
+msgstr "您无权使用该智能体。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "You are not allowed to use this conversation."
+msgstr "无权使用该对话。"
+
+#. module: dn_ai
+#. odoo-python
+#: code:addons/dn_ai/controllers/ai.py:0
+msgid "[binary content, %(mimetype)s]"
+msgstr "[二进制内容，%(mimetype)s]"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "deepseek-chat"
+msgstr "deepseek-chat"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_skill_view_form
+msgid "e.g. Create records"
+msgstr "例如：创建记录"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_agent_view_form
+msgid "e.g. Sales assistant"
+msgstr "例如：销售助手"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.ai_prompt_button_view_form
+msgid "e.g. Summarize this record in 3 bullets"
+msgstr "例如：用三条要点总结该记录"
+
+#. module: dn_ai
+#: model:ir.model.fields,help:dn_ai.field_res_config_settings__dn_ai_model
+msgid "e.g. deepseek-chat, qwen-plus, gpt-4o-mini."
+msgstr "例如：deepseek-chat、qwen-plus、gpt-4o-mini。"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.res_config_settings_view_form_dn_ai
+msgid "https://api.deepseek.com"
+msgstr "https://api.deepseek.com"
+
+#. module: dn_ai
+#: model_terms:ir.ui.view,arch_db:dn_ai.view_server_action_form_ai
+msgid "{\"type\": \"object\", \"properties\": {}, \"required\": []}"
+msgstr "{\"type\": \"object\", \"properties\": {}, \"required\": []}"
+
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/composer_patch.js:0
+msgid "Please wait for the assistant to finish its answer."
+msgstr "请等助手回答完毕。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/composer_patch.js:0
+msgid "The assistant is answering…"
+msgstr "助手正在回答…"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/pending_request.js:0
+msgid "Confirm the action"
+msgstr "确认此操作"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/pending_request.js:0
+msgid "The assistant has a question"
+msgstr "助手有个问题"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/pending_request.js:0
+msgid "Or type your own answer…"
+msgstr "或输入你自己的答案…"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/ai_chat_launcher.js:0
+msgid "This AI conversation does not exist."
+msgstr "该 AI 对话不存在。"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat_action.js:0
+msgid "Open the assistant"
+msgstr "打开助手"
+
+#. module: dn_ai
+#. odoo-javascript
+#: code:addons/dn_ai/static/src/chat_action.js:0
+msgid "The conversation is shown in the chat window, so you can keep working on the current screen."
+msgstr "对话显示在聊天窗口中，你可以继续在当前界面操作。"

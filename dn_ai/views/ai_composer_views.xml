@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ai_composer_view_form" model="ir.ui.view">
+        <field name="name">ai.composer.form</field>
+        <field name="model">ai.composer</field>
+        <field name="arch" type="xml">
+            <form string="AI Composer">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="interface_key"/>
+                            <field name="focused_model_id"
+                                   invisible="not interface_key"/>
+                        </group>
+                        <group>
+                            <field name="ai_agent_id"/>
+                            <field name="is_system_default"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Context" name="context">
+                            <field name="default_prompt"
+                                   placeholder="Context sent along with the user's selection…"/>
+                        </page>
+                        <page string="Suggested prompts" name="prompts">
+                            <field name="available_prompt_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ai_composer_view_list" model="ir.ui.view">
+        <field name="name">ai.composer.list</field>
+        <field name="model">ai.composer</field>
+        <field name="arch" type="xml">
+            <list string="AI Composers">
+                <field name="name"/>
+                <field name="interface_key"/>
+                <field name="focused_model_id"/>
+                <field name="ai_agent_id"/>
+                <field name="is_system_default"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ai_composer_action" model="ir.actions.act_window">
+        <field name="name">Contexts</field>
+        <field name="res_model">ai.composer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure an AI entry point</p>
+            <p>A composer binds a UI entry point (chatter button, systray, email composer)
+               to an agent and a default context.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_dn_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dn_ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="AI" name="dn_ai" logo="fa-magic">
+                    <block title="AI provider" name="dn_ai_provider">
+                        <setting id="dn_ai_provider_setting"
+                                 string="Language model"
+                                 help="DeepSeek, Qwen or any OpenAI-compatible endpoint.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="dn_ai_provider" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_provider" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_base_url" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_base_url" class="col-lg-6"
+                                           placeholder="https://api.deepseek.com"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_api_key" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_api_key" password="True" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_model" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_model" class="col-lg-6"
+                                           placeholder="deepseek-chat"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_embedding_model" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_embedding_model" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_vision" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_vision" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_attachment_max_chars" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_attachment_max_chars" class="col-lg-6"/>
+                                </div>
+                            </div>
+                            <div class="mt8">
+                                <button name="action_dn_ai_test_connection" type="object"
+                                        string="Test connection" icon="fa-plug"
+                                        class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Generation" name="dn_ai_generation">
+                        <setting id="dn_ai_sampling" string="Sampling">
+                            <div class="content-group">
+                                <div class="row">
+                                    <label for="dn_ai_temperature" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_temperature" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_max_tokens" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_max_tokens" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_timeout" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_timeout" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="dn_ai_limits" string="Agent loop limits"
+                                 help="Guardrails against runaway tool loops.">
+                            <div class="content-group">
+                                <div class="row">
+                                    <label for="dn_ai_max_rounds" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_max_rounds" class="col-lg-6"/>
+                                </div>
+                                <div class="row">
+                                    <label for="dn_ai_max_tools_per_call" class="col-lg-3 o_light_label"/>
+                                    <field name="dn_ai_max_tools_per_call" class="col-lg-6"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

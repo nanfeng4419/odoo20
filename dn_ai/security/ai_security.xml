@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20 merged ir.model.access and ir.rule into 'ir.access', so access
+         is fully declared in ir.access.csv.  Like the Enterprise assistant, the
+         module reuses the standard groups: any internal user may chat with an
+         agent, only administrators may configure one. -->
+    <record id="privilege_dn_ai" model="res.groups.privilege">
+        <field name="name">AI Assistant</field>
+        <field name="category_id" ref="base.module_category_productivity"/>
+        <field name="sequence">50</field>
+    </record>
+</odoo>

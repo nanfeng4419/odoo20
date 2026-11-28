@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Confirmation / question card posted by the agent in the chat.
+         Variables are prefixed (`ai_request`, `ai_session`) because `request`
+         and `session` are reserved names in the QWeb rendering context. -->
+    <template id="ai_user_input_request" name="AI user input request">
+        <div class="o_dn_ai_user_input" data-type="confirmation"
+             t-if="ai_request.get('type') == 'confirmation'">
+            <div class="o_dn_ai_card">
+                <div class="o_dn_ai_card_body">
+                    <t t-out="ai_request.get('body') or ''"/>
+                    <div class="o_dn_ai_choices">
+                        <t t-foreach="ai_request.get('choices') or []" t-as="choice">
+                            <button type="button"
+                                    class="btn btn-sm btn-primary o_dn_ai_choice"
+                                    t-att-data-session-id="ai_session.id"
+                                    t-att-data-value="choice['value']"
+                                    t-out="choice['label']"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="o_dn_ai_user_input" data-type="question"
+             t-if="ai_request.get('type') == 'question'">
+            <div class="o_dn_ai_card">
+                <div class="o_dn_ai_card_body">
+                    <p class="o_dn_ai_question" t-out="ai_request.get('question')"/>
+                    <div class="o_dn_ai_choices" t-if="ai_request.get('choices')">
+                        <t t-foreach="ai_request.get('choices') or []" t-as="choice">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary o_dn_ai_choice"
+                                    t-att-data-session-id="ai_session.id"
+                                    t-att-data-value="choice['value']"
+                                    t-out="choice['label']"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Plain-text rendering of an AI action prompt. -->
+    <template id="ai_action_prompt_text" name="AI action prompt">
+        <t t-out="action.ai_action_prompt or ''"/>
+    </template>
+
+    <!-- Small record summary injected as context. -->
+    <template id="ai_record_context" name="AI record context">
+        <t t-out="record._description"/>: <t t-out="record.display_name"/>
+    </template>
+
+    <template id="ai_prompt_button_render" name="AI prompt button rendering">
+        <t t-out="button.prompt or ''"/>
+    </template>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dn_ai.Assistant">
+        <!--
+            Odoo 20 no longer ships FontAwesome: `fa fa-*` classes render
+            nothing at all. Icons must be Material Symbols via `class="oi"`
+            plus `data-icon="name"`.
+
+            A single button: the conversation itself opens in the native chat
+            window, which docks in this very corner on its own. The button
+            therefore steps aside while a chat window (or a folded bubble) is
+            present, instead of covering its composer.
+        -->
+        <div t-if="this.isAvailable and !this.isHidden" class="o_dn_ai_assistant">
+            <button type="button"
+                    t-attf-class="o_dn_ai_fab shadow {{ this.state.busy ? 'o_dn_ai_fab_busy' : '' }}"
+                    t-att-title="this.title"
+                    t-att-aria-label="this.title"
+                    t-att-disabled="this.state.busy"
+                    t-on-click="this.onClick">
+                <span class="oi oi-filled" data-icon="wand_stars"/>
+            </button>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tools are server actions flagged with use_in_ai; we extend the
+         existing server-action views instead of duplicating them. -->
+    <record id="view_server_action_form_ai" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.ai</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="AI" name="ai_tool"
+                      invisible="not ai_tool_is_candidate">
+                    <group>
+                        <group string="Tool definition">
+                            <field name="use_in_ai"/>
+                            <field name="ai_tool_name"
+                                   invisible="not use_in_ai"/>
+                            <field name="ai_tool_thinking_text"
+                                   invisible="not use_in_ai"/>
+                            <field name="ai_tool_requires_confirmation"
+                                   invisible="not use_in_ai"/>
+                        </group>
+                        <group string="Status">
+                            <field name="ai_tool_is_candidate"/>
+                            <field name="ai_tool_has_schema"/>
+                        </group>
+                    </group>
+                    <separator string="Description for the model"/>
+                    <field name="ai_tool_description"
+                           placeholder="Explain precisely what this tool does and when to use it…"
+                           invisible="not use_in_ai"/>
+                    <separator string="JSON Schema of the arguments"/>
+                    <field name="ai_tool_schema"
+                           widget="ace" options="{'mode': 'json'}"
+                           invisible="not use_in_ai"
+                           placeholder='{"type": "object", "properties": {}, "required": []}'/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_server_action_list_ai" model="ir.ui.view">
+        <field name="name">ir.actions.server.list.ai</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="use_in_ai" optional="show"/>
+                <field name="ai_tool_name" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ai_tools" model="ir.actions.act_window">
+        <field name="name">Tools</field>
+        <field name="res_model">ir.actions.server</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('use_in_ai', '=', True)]</field>
+        <field name="context">{'default_use_in_ai': True, 'default_state': 'code'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a tool</p>
+            <p>Any server action can be exposed to the assistant. Define a name, a
+               description and the JSON schema of its arguments.</p>
+        </field>
+    </record>
+</odoo>
